@@ -15,14 +15,16 @@ body{background:var(--background);color:var(--foreground);font-size:14px;font-fa
 <style>
   html { scroll-behavior: smooth; scroll-padding-top: 64px; }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-  @media (prefers-reduced-motion: reduce) { .ticker, .skeleton { animation: none; } html { scroll-behavior: auto; } .ticker { flex-wrap: wrap; width: auto; } }
+  @media (prefers-reduced-motion: reduce) { .ticker, .skeleton { animation: none; } html { scroll-behavior: auto; } .ticker { width: auto; } .ticker-track { flex-wrap: wrap; padding: 0 1rem; row-gap: .4rem; } .ticker-dup { display: none; } }
   .tab-nav a { padding: .4rem .8rem; border-radius: 999px; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
   .tab-nav a:hover { background: var(--card); color: var(--foreground); }
   .tab-nav a.active { background: var(--primary); color: var(--primary-foreground); }
   .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; }
   .chip { border: 1px solid var(--border); border-radius: 999px; padding: .2rem .7rem; font-size: 12px; color: var(--muted-foreground); cursor: pointer; background: transparent; }
   .chip.on { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-  .ticker { display: flex; gap: 2rem; width: max-content; animation: tick 60s linear infinite; }
+  .ticker { display: flex; width: max-content; animation: tick 60s linear infinite; }
+  .ticker-track { display: flex; gap: 2rem; padding-right: 2rem; }
+  .ticker-empty { padding: 0 1rem; color: var(--muted-foreground); }
   .ticker:hover { animation-play-state: paused; }
   @keyframes tick { to { transform: translateX(-50%); } }
   .skeleton { background: linear-gradient(90deg, var(--card) 25%, var(--border) 50%, var(--card) 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 8px; }
@@ -31,6 +33,10 @@ body{background:var(--background);color:var(--foreground);font-size:14px;font-fa
   table.t th { text-align: right; color: var(--muted-foreground); font-weight: 500; padding: .45rem .6rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
   table.t td { text-align: right; padding: .4rem .6rem; border-bottom: 1px solid var(--card-border); font-variant-numeric: tabular-nums; }
   table.t th:first-child, table.t td:first-child, table.t th:nth-child(2), table.t td:nth-child(2) { text-align: left; }
+  table.t th.tl, table.t td.tl { text-align: left; }
+  .cal-controls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .cal-sep { width: 1px; height: 1.25rem; background: var(--border); }
+  .agenda-time { min-width: 3rem; white-space: nowrap; }
   .num { font-variant-numeric: tabular-nums; }
   .up { color: var(--success); } .down { color: var(--error); }
   .badge { font-size: 12px; padding: .05rem .45rem; border-radius: 6px; border: 1px solid var(--border); color: var(--muted-foreground); }
@@ -117,8 +123,8 @@ body{background:var(--background);color:var(--foreground);font-size:14px;font-fa
     <div class="card p-4 space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 class="font-medium">Curva de juros — DI futuro <span class="badge ml-1">dados de exemplo</span></h3>
-          <p class="text-sm text-[var(--muted-foreground)]">Fechamentos por vencimento, movimentos da curva e taxas implícitas. Valores ilustrativos (B3 exige licença para dados em tempo real).</p>
+          <h3 class="font-medium">Curva de juros — DI futuro <span id="di-badge" class="badge ml-1">carregando…</span></h3>
+          <p id="di-sub" class="text-sm text-[var(--muted-foreground)]">Cotações por vencimento, taxas implícitas e variação frente ao ajuste anterior (B3).</p>
         </div>
         <div class="flex gap-2"><button class="chip on" data-di="atual">Atual</button><button class="chip" data-di="fwd">Forward</button><button class="chip" data-di="chg">Δ D-1</button></div>
       </div>
@@ -163,9 +169,15 @@ body{background:var(--background);color:var(--foreground);font-size:14px;font-fa
   <!-- Calendário -->
   <section id="calendario" class="space-y-4">
     <div class="flex flex-wrap items-end justify-between gap-2">
-      <div><h2 class="text-xl font-semibold">Calendário econômico <span class="badge ml-1">dados de exemplo</span></h2><p class="text-sm text-[var(--muted-foreground)]">Divulgações do dia — modelo de agenda para integrar uma fonte própria.</p></div>
-      <div class="flex gap-2 flex-wrap" id="cal-chips">
-        <button class="chip on" data-f="all">Todos</button><button class="chip" data-f="BRA">Brasil</button><button class="chip" data-f="EUA">EUA</button><button class="chip" data-f="alto">Alta relevância</button>
+      <div><h2 class="text-xl font-semibold">Calendário econômico <span id="cal-badge" class="badge ml-1">dados de exemplo</span></h2><p id="cal-sub" class="text-sm text-[var(--muted-foreground)]">Divulgações econômicas de Brasil e EUA (horário de Brasília).</p></div>
+      <div class="cal-controls">
+        <div class="flex gap-2" id="cal-scope">
+          <button class="chip on" data-s="today">Hoje</button><button class="chip" data-s="week">Próximos 7 dias</button>
+        </div>
+        <span class="cal-sep" aria-hidden="true"></span>
+        <div class="flex gap-2 flex-wrap" id="cal-chips">
+          <button class="chip on" data-f="all">Todos</button><button class="chip" data-f="BRA">Brasil</button><button class="chip" data-f="EUA">EUA</button><button class="chip" data-f="alto">Alta relevância</button>
+        </div>
       </div>
     </div>
     <div class="card p-2 sm:p-4 overflow-x-auto"><div id="cal"></div></div>
@@ -174,7 +186,7 @@ body{background:var(--background);color:var(--foreground);font-size:14px;font-fa
 
   <!-- Explorar -->
   <section id="explorar" class="space-y-4">
-    <div><h2 class="text-xl font-semibold">Explore e compare séries</h2><p class="text-sm text-[var(--muted-foreground)]">Escolha até duas séries e veja como se comportaram no período (base 100).</p></div>
+    <div><h2 class="text-xl font-semibold">Explore e compare séries</h2><p class="text-sm text-[var(--muted-foreground)]">Escolha até duas séries e compare o rendimento ou variação acumulada no período (base 100).</p></div>
     <div class="card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div id="ex-series" class="flex gap-2 flex-wrap"></div>
@@ -189,29 +201,46 @@ body{background:var(--background);color:var(--foreground);font-size:14px;font-fa
 
 <footer class="border-t border-[var(--border)] mt-10 py-6 text-xs text-[var(--muted-foreground)]">
   <div class="max-w-6xl mx-auto px-4 space-y-1">
-    <p>Projeto independente inspirado na estrutura de painéis macroeconômicos. Dados: Banco Central do Brasil (SGS e Boletim Focus) ao vivo; curva DI e calendário são exemplos ilustrativos.</p>
+    <p>Projeto independente inspirado na estrutura de painéis macroeconômicos. Dados: Banco Central do Brasil (SGS e Boletim Focus), B3 (DI futuro) e calendário econômico automatizado (Brasil e EUA).</p>
     <p id="updated"></p>
     <p>Informação de caráter educativo. Não constitui recomendação de investimento.</p>
   </div>
 </footer>
 
+<script src="data/macro.js"></script>
 <script>
 /* ============ Utils ============ */
 const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const nf = (v, d = 2) => v == null || isNaN(v) ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (v, d = 2) => nf(v, d) + '%';
 const sgn = (v, d = 2) => (v > 0 ? '+' : '') + nf(v, d);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const fmtMes = d => `${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`;
+const fmtDiaMes = d => `${String(d.getDate()).padStart(2,'0')}/${MESES[d.getMonth()]}`;
 const fmtDia = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
 const brDate = d => fmtDia(d);
-const today = new Date();
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseISO = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const parseBR = s => { const [d, m, y] = String(s).split('/').map(Number); return new Date(y, m - 1, d); };
+let today = new Date();
 const monthsAgo = n => new Date(today.getFullYear(), today.getMonth() - n, 1);
+const minDailyDate = () => {
+  const y = today.getFullYear() - 10;
+  const base = (today.getMonth() === 1 && today.getDate() === 29) ? new Date(y, 2, 1) : new Date(y, today.getMonth(), today.getDate());
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate() + 2);
+};
+const DAILY_CODES = new Set([1, 11, 12, 432, 4389, 21619]);
+const CODE_TO_SNAP = {
+  433: 'ipca', 13522: 'ipca12', 13521: 'meta', 7478: 'ipca15', 189: 'igpm',
+  11: 'selic_ad', 12: 'cdi_ad', 432: 'selic', 4389: 'cdi', 1: 'ptax', 21619: 'euro',
+  1455: 'varejo', 4380: 'pib', 24364: 'ibc', 4513: 'divida', 5793: 'primario'
+};
 
 const cache = {};
 const TTL = 60 * 60 * 1000;           // cache de 1 hora
 const LS = 'macrobr:v1:';
-const failed = new Set();             // códigos/fontes que falharam (cache vencido não conta)
+const failed = new Set();             // códigos/fontes que falharam (cache/snapshot não conta)
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(LS + k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(LS + k, JSON.stringify({ at: Date.now(), v })); } catch {} },
@@ -219,13 +248,13 @@ const store = {
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* fetch JSON com cache (TTL), retry e fallback opcional para cache vencido */
-async function getJSON(url, key, { tries = 2, allowStale = true } = {}) {
+async function getJSON(url, key, { tries = 2, allowStale = true, headers = { Accept: 'application/json' } } = {}) {
   const hit = store.get(key);
   if (hit && Date.now() - hit.at < TTL) return { data: hit.v, stale: false };
   for (let i = 0; i < tries; i++) {
     try {
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+      const r = await fetch(url, { signal: ctl.signal, headers }); clearTimeout(to);
       // a API do BCB às vezes devolve 304 sem corpo para a mesma janela de datas: tratar como falha
       if (!r.ok || r.status === 304) throw new Error(r.status);
       const j = await r.json(); store.set(key, j);
@@ -235,28 +264,59 @@ async function getJSON(url, key, { tries = 2, allowStale = true } = {}) {
   if (hit && allowStale) return { data: hit.v, stale: true };
   throw new Error('falha ao carregar ' + key);
 }
+function snapshotSGS(code, effFrom) {
+  const snapKey = CODE_TO_SNAP[code];
+  const raw = snapKey && window.MACRO_SNAPSHOT && window.MACRO_SNAPSHOT.sgs && window.MACRO_SNAPSHOT.sgs[snapKey];
+  if (!Array.isArray(raw) || !raw.length) return null;
+  const pts = raw.map(pair => ({ t: parseBR(pair[0]), v: Number(pair[1]) }))
+    .filter(p => !isNaN(p.v) && p.t >= effFrom && ((code !== 432 && code !== 11) || p.t <= today));
+  return pts.length ? pts : null;
+}
 async function sgs(code, from) {
-  const key = code + '|' + brDate(from);
+  const isDaily = DAILY_CODES.has(code);
+  const minDaily = minDailyDate();
+  const effFrom = isDaily && from < minDaily ? minDaily : from;
+  const key = code + '|' + brDate(effFrom);
   if (cache[key]) return cache[key];
   const urlFor = f => `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json&dataInicial=${brDate(f)}&dataFinal=${brDate(today)}`;
   cache[key] = (async () => {
-    // Algumas janelas de datas retornam 304 vazio na API; deslocar o início em 1–3 dias contorna.
-    const starts = [0, 1, 2, 3].map(o => new Date(from.getFullYear(), from.getMonth(), from.getDate() - o));
-    const parse = j => j.map(x => { const [d,m,y] = x.data.split('/'); return { t: new Date(+y, +m-1, +d), v: parseFloat(x.valor) }; }).filter(p => !isNaN(p.v) && p.t >= from);
+    const nearLimit = isDaily && effFrom <= new Date(minDaily.getFullYear(), minDaily.getMonth(), minDaily.getDate() + 3);
+    // Próximo ao limite de 10 anos do BCB para séries diárias, deslocar para frente evita HTTP 406.
+    const starts = nearLimit
+      ? [0, 1, 2, 3].map(o => new Date(effFrom.getFullYear(), effFrom.getMonth(), effFrom.getDate() + o))
+      : [0, 1, 2, 3].map(o => new Date(effFrom.getFullYear(), effFrom.getMonth(), effFrom.getDate() - o)).filter(d => !isDaily || d >= minDaily);
+    const parse = j => Array.isArray(j)
+      ? j.map(x => ({ t: parseBR(x.data), v: parseFloat(x.valor) })).filter(p => !isNaN(p.v) && p.t >= effFrom)
+      : null;
     for (const s of starts) {
-      try { const { data } = await getJSON(urlFor(s), 'sgs:' + code + '|' + brDate(s), { tries: 1, allowStale: false }); return parse(data); } catch (e) {}
+      try {
+        const { data } = await getJSON(urlFor(s), 'sgs:' + code + '|' + brDate(s), { tries: 1, allowStale: false });
+        const pts = parse(data);
+        if (pts && pts.length) return pts;
+      } catch (e) {}
     }
-    for (const s of starts) { // último recurso: cache vencido
+    for (const s of starts) { // fallback 1: cache vencido
       const hit = store.get('sgs:' + code + '|' + brDate(s));
-      if (hit) { D.stale = true; return parse(hit.v); }
+      const pts = hit ? parse(hit.v) : null;
+      if (pts && pts.length) { D.stale = true; return pts; }
     }
+    const snap = snapshotSGS(code, effFrom); // fallback 2: snapshot coletado
+    if (snap) { D.fromSnapshot = true; return snap; }
     console.warn('falha SGS', code); failed.add(code); delete cache[key]; return [];
   })();
   return cache[key];
 }
 async function reloadAll(clear = true) {
-  if (clear) store.clear();
-  Object.keys(cache).forEach(k => delete cache[k]); failed.clear(); D.stale = false;
+  if (clear) {
+    store.clear();
+    if (location.protocol.startsWith('http')) {
+      try {
+        const r = await fetch('data/macro.json?t=' + Date.now());
+        if (r.ok) window.MACRO_SNAPSHOT = await r.json();
+      } catch {}
+    }
+  }
+  Object.keys(cache).forEach(k => delete cache[k]); failed.clear(); D.stale = false; D.fromSnapshot = false;
   await init();
 }
 const last = a => a[a.length - 1];
@@ -295,24 +355,27 @@ function lineChart(el, series, opts = {}) {
     }).join('');
     const lbl = opts.label || series.map(s => s.name).join(' e ');
     const sm = series.map(s => { const a = s.pts[0], b = last(s.pts); return b ? `${s.name}: de ${f(a.v)} para ${f(b.v)}` : ''; }).filter(Boolean).join('; ');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block" role="img" tabindex="0" aria-label="Gráfico de linhas: ${lbl}. ${sm}. Use as setas esquerda e direita para ler os valores.">${g}${paths}<line id="cx" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--muted-foreground)" opacity="0"/></svg><div class="tip" style="display:none" aria-live="polite"></div>`;
-    const svg = el.firstChild, tip = el.lastChild, cx = svg.querySelector('#cx');
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;touch-action:pan-y" role="img" tabindex="0" aria-label="Gráfico de linhas: ${esc(lbl)}. ${esc(sm)}. Use as setas esquerda e direita para ler os valores.">${g}${paths}<line class="cx" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--muted-foreground)" opacity="0"/></svg><div class="tip" style="display:none" aria-live="polite"></div>`;
+    const svg = el.firstChild, tip = el.lastChild, cx = svg.querySelector('.cx');
+    const tf = opts.tipfmt || f;
     const showAt = t => {
       let rows = [], tx = null;
-      series.forEach(s => { let b = null; s.pts.forEach(p => { if (!b || Math.abs(+p.t - t) < Math.abs(+b.t - t)) b = p; }); if (b) { rows.push(`<div><span style="color:${s.color}">●</span> ${s.name}: <b class="num">${f(b.v)}</b></div>`); tx = b.t; } });
+      series.forEach(s => { let b = null; s.pts.forEach(p => { if (!b || Math.abs(+p.t - t) < Math.abs(+b.t - t)) b = p; }); if (b) { rows.push(`<div><span style="color:${s.color}">●</span> ${esc(s.name)}: <b class="num">${tf(b.v)}</b></div>`); tx = b.t; } });
       if (tx == null) return null;
       cx.setAttribute('x1', X(tx)); cx.setAttribute('x2', X(tx)); cx.setAttribute('opacity', '.7');
       tip.style.display = 'block'; tip.innerHTML = `<div class="text-[var(--muted-foreground)]">${opts.tipx ? opts.tipx(tx) : fmtDia(new Date(tx))}</div>${rows.join('')}`;
-      const left = X(tx) + 12; tip.style.left = Math.min(left, W - tip.offsetWidth - 4) + 'px'; tip.style.top = '8px';
+      const left = X(tx) + 12;
+      const maxLeft = Math.max(4, el.clientWidth - tip.offsetWidth - 4);
+      tip.style.left = Math.max(4, Math.min(left, maxLeft)) + 'px'; tip.style.top = '8px';
       return +tx;
     };
     const hide = () => { tip.style.display = 'none'; cx.setAttribute('opacity', '0'); };
-    svg.onmousemove = ev => { const rc = svg.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * W; showAt(x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0)); };
-    svg.onmouseleave = hide; svg.onblur = hide;
-    // navegação por teclado sobre os pontos da primeira série
-    const base = series[0].pts; let ki = -1;
+    const onPointer = ev => { const rc = svg.getBoundingClientRect(); if (!rc.width) return; const px = (ev.clientX - rc.left) / rc.width * W; showAt(x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0)); };
+    svg.onpointermove = onPointer; svg.onpointerdown = onPointer; svg.onpointerleave = hide; svg.onblur = hide;
+    // navegação por teclado sobre os pontos da primeira série com dados
+    const base = (series.find(s => s.pts.length) || { pts: [] }).pts; let ki = -1;
     svg.onkeydown = ev => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape'].includes(ev.key)) return;
+      if (!base.length || !['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape'].includes(ev.key)) return;
       ev.preventDefault();
       if (ev.key === 'Escape') { ki = -1; return hide(); }
       ki = ev.key === 'Home' ? 0 : ev.key === 'End' ? base.length - 1 : Math.min(base.length - 1, Math.max(0, (ki < 0 ? (ev.key === 'ArrowRight' ? -1 : base.length) : ki) + (ev.key === 'ArrowRight' ? 1 : -1)));
@@ -327,22 +390,25 @@ function lineChart(el, series, opts = {}) {
 /* ============ Cards ============ */
 function card(o) {
   const s = o.pts || [];
-  const hi = s.length ? Math.max(...s.map(p => p.v)) : null, lo = s.length ? Math.min(...s.map(p => p.v)) : null;
+  const loPt = s.length ? s.reduce((a, b) => b.v < a.v ? b : a) : null;
+  const hiPt = s.length ? s.reduce((a, b) => b.v > a.v ? b : a) : null;
+  const rf = o.fmtRange || (v => nf(v));
+  const df = o.fmtDate || fmtMes;
   const dcls = o.delta == null ? '' : o.delta > 0 ? 'up' : o.delta < 0 ? 'down' : '';
   return `<article class="card p-4 flex flex-col gap-2">
     <div class="flex items-start justify-between gap-2"><h4 class="text-sm font-medium">${o.title}</h4><span class="badge ${o.live === false ? '' : 'live'}">${o.live === false ? 'exemplo' : 'ao vivo'}</span></div>
     <div class="flex items-baseline gap-1.5"><span class="text-2xl font-semibold num">${o.value}</span><span class="text-xs text-[var(--muted-foreground)]">${o.unit || ''}</span></div>
     <div class="text-xs ${dcls} num">${o.deltaText || ''}</div>
     ${sparkline(s)}
-    ${hi != null ? `<div class="flex justify-between text-xs text-[var(--muted-foreground)] num"><span>${o.fmtRange ? o.fmtRange(lo) : nf(lo)} · ${fmtMes(s[s.length-1].t > s[0].t ? s[0].t : s[0].t)}</span><span>${o.fmtRange ? o.fmtRange(hi) : nf(hi)} · ${fmtMes(last(s).t)}</span></div>` : ''}
+    ${loPt && hiPt ? `<div class="flex justify-between text-xs text-[var(--muted-foreground)] num"><span>Mín ${rf(loPt.v)} (${df(loPt.t)})</span><span>Máx ${rf(hiPt.v)} (${df(hiPt.t)})</span></div>` : ''}
     <p class="text-xs text-[var(--muted-foreground)]"><b>Por que importa —</b> ${o.why}</p>
     <p class="text-xs text-[var(--muted-foreground)]">${o.src}</p>
   </article>`;
 }
 function skeletons(id, n) { $(id).innerHTML = Array.from({ length: n }, () => '<div class="skeleton h-44"></div>').join(''); }
 
-/* ============ Dados estáticos (exemplos) ============ */
-const DI = [
+/* ============ Dados estáticos (fallback) ============ */
+const DI_FALLBACK = [
  ['jan/27',15,13.662,13.662,.1,233730],['fev/27',35,13.671,13.678,.1,71830],['mar/27',53,13.685,13.712,-.3,98364],['abr/27',75,13.709,13.767,-1.8,442789],
  ['mai/27',96,13.716,13.741,-.8,35737],['jun/27',116,13.735,13.826,-.1,7490],['jul/27',138,13.761,13.898,-1.9,552913],['ago/27',160,13.77,13.826,.9,1985],
  ['set/27',182,13.766,13.737,-.9,3083],['out/27',203,13.777,13.872,1.4,108544],['nov/27',223,13.774,13.744,2.8,899],['dez/27',243,13.777,13.81,-3.7,4967],
@@ -351,7 +417,7 @@ const DI = [
  ['jan/30',758,14.175,14.752,14.2,212223],['jul/30',881,14.242,14.798,13.7,3657],['jan/31',1008,14.299,14.875,14.2,416381],['jul/31',1130,14.342,14.904,17.5,932],
  ['jan/32',1258,14.4,14.961,11.6,153213],['jan/33',1508,14.484,14.908,13.3,73109],['jan/34',1758,14.518,14.723,17,1991],['jan/35',2005,14.535,14.656,14.4,86133]
 ];
-const CAL = [
+const CAL_FALLBACK = [
  ['09:00','BRA','Produção de Veículos (ANFAVEA)','medio','-5,10%','-9,80%'],
  ['09:00','BRA','Vendas de Veículos (ANFAVEA)','medio','-5,60%','+2,70%'],
  ['10:00','BRA','Reunião do Copom — 1ª sessão','baixo','—','—'],
@@ -365,13 +431,114 @@ const CAL = [
 ];
 const IMP = { alto: ['Alto', 'var(--error)'], medio: ['Médio', 'var(--warning)'], baixo: ['Baixo', 'var(--muted-foreground)'] };
 
+/* ============ B3 DI1 (ANBIMA DU + Forward 252) ============ */
+function easterSunday(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = (h + l - 7 * m + 114) % 31 + 1;
+  return new Date(year, month - 1, day);
+}
+function anbimaHolidays(startYear, endYear) {
+  const set = new Set();
+  const add = d => set.add(isoDate(d));
+  for (let y = startYear; y <= endYear; y++) {
+    [[1,1],[4,21],[5,1],[9,7],[10,12],[11,2],[11,15],[12,25]].forEach(([m, d]) => add(new Date(y, m - 1, d)));
+    if (y >= 2024) add(new Date(y, 10, 20));
+    const ea = easterSunday(y);
+    [-48, -47, -2, 60].forEach(delta => add(new Date(ea.getFullYear(), ea.getMonth(), ea.getDate() + delta)));
+  }
+  return set;
+}
+function countDU(d0, d1, hols) {
+  if (d1 <= d0) return 0;
+  let du = 0;
+  const cur = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate());
+  while (cur < d1) {
+    const wd = cur.getDay();
+    if (wd !== 0 && wd !== 6 && !hols.has(isoDate(cur))) du++;
+    cur.setDate(cur.getDate() + 1);
+  }
+  return du;
+}
+function parseB3DI(json) {
+  const list = json && Array.isArray(json.Scty) ? json.Scty : null;
+  if (!list) return null;
+  const asOf = String((json.Msg && json.Msg.dtTm) || '');
+  const ref = /^\d{4}-\d{2}-\d{2}/.test(asOf) ? parseISO(asOf) : today;
+  const hols = anbimaHolidays(ref.getFullYear(), ref.getFullYear() + 25);
+  const byDu = new Map();
+  list.forEach(item => {
+    if (!item.mkt || item.mkt.cd !== 'FUT') return;
+    const sum = item.asset && item.asset.AsstSummry;
+    const q = item.SctyQtn;
+    if (!sum || !q || !sum.mtrtyCode) return;
+    const mat = parseISO(sum.mtrtyCode);
+    const du = countDU(ref, mat, hols);
+    if (du <= 0 || byDu.has(du)) return;
+    const cur = q.curPrc, prv = q.prvsDayAdjstmntPric;
+    const rate = cur != null ? cur : prv;
+    if (rate == null || rate <= 0) return;
+    const chg = cur != null && prv != null ? Math.round((cur - prv) * 1000) / 10 : 0;
+    const qty = Math.round(sum.traddCtrctsQty || 0);
+    byDu.set(du, [fmtMes(mat), du, Math.round(rate * 1000) / 1000, 0, chg, qty, item.symb || '', String(sum.mtrtyCode).slice(0, 10)]);
+  });
+  const vertices = [...byDu.keys()].sort((a, b) => a - b).map(du => byDu.get(du));
+  if (!vertices.length) return null;
+  vertices.forEach((r, i) => {
+    if (i === 0) { r[3] = r[2]; return; }
+    const p = vertices[i - 1];
+    const f1 = Math.pow(1 + p[2] / 100, p[1] / 252);
+    const f2 = Math.pow(1 + r[2] / 100, r[1] / 252);
+    r[3] = Math.round((Math.pow(f2 / f1, 252 / (r[1] - p[1])) - 1) * 100000) / 1000;
+  });
+  return { asOf, vertices };
+}
+function fmtB3Timestamp(asOf) {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(asOf || '')) return '';
+  const dt = fmtDia(parseISO(asOf));
+  const tm = asOf.length >= 16 ? ' ' + asOf.slice(11, 16) : '';
+  return dt + tm;
+}
+async function loadDI() {
+  try {
+    const { data, stale } = await getJSON('https://cotacao.b3.com.br/mds/api/v1/DerivativeQuotation/DI1', 'b3:di1', { tries: 2, allowStale: true });
+    const parsed = parseB3DI(data);
+    if (parsed) {
+      D.di = parsed.vertices; D.diAsOf = parsed.asOf; D.diMode = stale ? 'snapshot' : 'live';
+      if (stale) D.stale = true;
+      return;
+    }
+  } catch (e) {}
+  const snap = window.MACRO_SNAPSHOT && window.MACRO_SNAPSHOT.di;
+  if (snap && Array.isArray(snap.vertices) && snap.vertices.length) {
+    D.di = snap.vertices; D.diAsOf = snap.asOf || ''; D.diMode = 'snapshot';
+    return;
+  }
+  D.di = DI_FALLBACK; D.diAsOf = ''; D.diMode = 'example';
+}
+function getCalData() {
+  const snap = window.MACRO_SNAPSHOT && window.MACRO_SNAPSHOT.calendar;
+  if (snap && Array.isArray(snap.events) && snap.events.length) {
+    return { real: true, source: snap.source || 'agenda', events: snap.events };
+  }
+  const td = isoDate(today);
+  return {
+    real: false,
+    source: 'exemplo',
+    events: CAL_FALLBACK.map(c => ({ date: td, time: c[0], country: c[1], title: c[2], impact: c[3], prev: c[4], forecast: '—', actual: c[5] }))
+  };
+}
+
 /* ============ Seções ============ */
 const D = {}; // dados carregados
 
 async function load() {
-  const m24 = monthsAgo(24), m14 = monthsAgo(14);
+  const m24 = monthsAgo(24);
   const keys = {
-    ipca: [433, m24], ipca12: [13522, m24], meta: [13521, new Date(2024, 0, 1)], ipca15: [7478, m24], igpm: [189, m24],
+    ipca: [433, m24], ipca12: [13522, m24], meta: [13521, new Date(today.getFullYear() - 2, 0, 1)], ipca15: [7478, m24], igpm: [189, m24],
     selic: [432, monthsAgo(19)], cdi: [4389, monthsAgo(19)], ptax: [1, monthsAgo(3)], euro: [21619, monthsAgo(1)],
     varejo: [1455, m24], pib: [4380, m24], ibc: [24364, m24], divida: [4513, m24], primario: [5793, m24]
   };
@@ -383,7 +550,7 @@ function previous(a, n = 1) { return a.length > n ? a[a.length - 1 - n] : null; 
 
 function buildTicker() {
   const it = (n, v, extra = '') => `<span class="whitespace-nowrap"><span class="text-[var(--muted-foreground)]">${n}</span> <b>${v}</b> ${extra}</span>`;
-  const chg = a => { const l = last(a), p = previous(a); if (!l || !p) return ''; const c = (l.v / p.v - 1) * 100; return `<span class="${c >= 0 ? 'up' : 'down'}">${sgn(c)}%</span>`; };
+  const chg = a => { const l = last(a), p = previous(a); if (!l || !p || !p.v) return ''; const c = (l.v / p.v - 1) * 100; const cls = c > 0 ? 'up' : c < 0 ? 'down' : ''; return `<span class="${cls}">${sgn(c)}%</span>`; };
   const items = [];
   if (D.igpm.length) items.push(it('IGP-M (mês)', pct(last(D.igpm).v)));
   if (D.ipca12.length) items.push(it('IPCA 12m', pct(last(D.ipca12).v)));
@@ -392,7 +559,9 @@ function buildTicker() {
   if (D.ptax.length) items.push(it('DÓLAR PTAX', 'R$ ' + nf(last(D.ptax).v, 4), chg(D.ptax)));
   if (D.euro.length) items.push(it('EURO PTAX', 'R$ ' + nf(last(D.euro).v, 4), chg(D.euro)));
   if (D.meta.length) items.push(it('META INFLAÇÃO', pct(last(D.meta).v)));
-  const h = items.join(''); $('#ticker').innerHTML = h + h;
+  if (!items.length) { $('#ticker').innerHTML = '<span class="ticker-empty">Indicadores indisponíveis no momento.</span>'; return; }
+  const h = items.join('');
+  $('#ticker').innerHTML = `<div class="ticker-track">${h}</div><div class="ticker-track ticker-dup" aria-hidden="true">${h}</div>`;
 }
 
 function buildHero() {
@@ -407,8 +576,15 @@ function buildHero() {
   if (ip12 && meta) mo.push(`<b>${$('#hero-title').textContent}.</b> O IPCA em 12 meses está em ${pct(ip12.v)}, contra meta de ${pct(meta.v)}.`);
   if (ipm && ipmP) mo.push(`<b>Inflação mensal ${ipm.v < ipmP.v ? 'desacelerou' : 'acelerou'} ${nf(Math.abs(ipm.v - ipmP.v))} p.p.</b> O IPCA mensal passou de ${pct(ipmP.v)} para ${pct(ipm.v)} (${fmtMes(ipm.t)}).`);
   if (sel && D.focusSelic != null) mo.push(`<b>Selic ${Math.abs(sel.v - D.focusSelic) < .13 ? 'próxima da' : 'distante da'} projeção Focus para o fim do ano.</b> Taxa atual ${pct(sel.v)}, mediana ${pct(D.focusSelic)}.`);
-  $('#moment').innerHTML = mo.map(x => `<li>${x}</li>`).join('');
-  $('#agenda-high').innerHTML = CAL.filter(c => c[3] !== 'baixo' || c[1] === 'BRA').slice(0, 4).map(c => `<li class="flex gap-3"><span class="num text-[var(--muted-foreground)] w-12 shrink-0">${c[0]}</span><span>${c[2]} <span class="text-xs text-[var(--muted-foreground)]">· ${c[1]}</span></span></li>`).join('') + '<li class="text-xs text-[var(--muted-foreground)]">Agenda de exemplo.</li>';
+  $('#moment').innerHTML = mo.length ? mo.map(x => `<li>${x}</li>`).join('') : '<li class="text-[var(--muted-foreground)]">Resumo indisponível no momento.</li>';
+  const cal = getCalData();
+  const td = isoDate(today);
+  const upcoming = cal.events.filter(c => !c.date || c.date >= td);
+  const pool = upcoming.length ? upcoming : cal.events;
+  const highlights = pool.filter(c => c.impact !== 'baixo' || c.country === 'BRA').slice(0, 4);
+  const list = highlights.length ? highlights : pool.slice(0, 4);
+  const timeLbl = c => c.date && c.date !== td ? `${fmtDiaMes(parseISO(c.date))} ${c.time}` : c.time;
+  $('#agenda-high').innerHTML = list.map(c => `<li class="flex gap-3"><span class="num text-[var(--muted-foreground)] agenda-time shrink-0">${esc(timeLbl(c))}</span><span>${esc(c.title)} <span class="text-xs text-[var(--muted-foreground)]">· ${esc(c.country)}</span></span></li>`).join('') + `<li class="text-xs text-[var(--muted-foreground)]">${cal.real ? 'Horário de Brasília.' : 'Agenda de exemplo.'}</li>`;
 }
 
 function mkCard(o) { return card(o); }
@@ -420,14 +596,14 @@ function buildCards() {
   if (ipm.length) { const d = deltaPP(ipm); cs.ipm = { title: 'IPCA mensal', value: nf(last(ipm).v), unit: '% a.m.', delta: d.delta, deltaText: d.text, pts: ipm, why: 'Mostra a pressão dos preços no mês e influencia as decisões de juros.', src: `IBGE · ${fmtMes(last(ipm).t)}` }; }
   if (ip12.length) { const d = deltaPP(ip12); cs.ip12 = { title: 'IPCA em 12 meses', value: nf(last(ip12).v), unit: '% em 12 meses', delta: d.delta, deltaText: d.text, pts: ip12, why: 'Permite comparar a inflação acumulada com a meta perseguida pelo Banco Central.', src: `IBGE · ${fmtMes(last(ip12).t)}` }; }
   if (meta.length) cs.meta = { title: 'Meta de inflação', value: nf(last(meta).v), unit: '% a.a.', deltaText: 'Tolerância de ±1,5 p.p.', pts: meta, why: 'É a referência usada para avaliar se a inflação está dentro do objetivo.', src: `BCB-DEPEC · ${fmtMes(last(meta).t)}` };
-  if (sel.length) { const l = last(sel); let ch = null; for (let i = sel.length - 1; i >= 0; i--) if (sel[i].v !== l.v) { ch = sel[i]; break; } cs.sel = { title: 'Selic', value: nf(l.v), unit: '% a.a.', delta: ch ? l.v - ch.v : 0, deltaText: ch ? `${sgn(l.v - ch.v)} p.p. desde ${fmtDia(new Date(sel[sel.indexOf(ch) + 1].t))}` : 'Sem mudança no período', pts: sel.filter((_, i) => i % 5 === 0).concat([l]), why: 'É a referência da renda fixa e afeta o custo do crédito.', src: `Copom · ${fmtDia(l.t)}` }; }
-  if (cdi.length) { const l = last(cdi); cs.cdi = { title: 'CDI', value: nf(l.v), unit: '% a.a.', deltaText: `Atualizado em ${fmtDia(l.t)}`, pts: cdi.filter((_, i) => i % 5 === 0).concat([l]), why: 'Serve de referência para grande parte dos investimentos pós-fixados.', src: `Cetip · ${fmtDia(l.t)}` }; }
+  if (sel.length) { const l = last(sel); let chIdx = -1; for (let i = sel.length - 1; i >= 0; i--) if (sel[i].v !== l.v) { chIdx = i; break; } const ch = chIdx >= 0 ? sel[chIdx] : null; cs.sel = { title: 'Selic', value: nf(l.v), unit: '% a.a.', delta: ch ? l.v - ch.v : 0, deltaText: ch ? `${sgn(l.v - ch.v)} p.p. desde ${fmtDia(sel[chIdx + 1].t)}` : 'Sem mudança no período', pts: sel.filter((_, i, a) => i % 5 === 0 || i === a.length - 1), why: 'É a referência da renda fixa e afeta o custo do crédito.', src: `Copom · ${fmtDia(l.t)}` }; }
+  if (cdi.length) { const l = last(cdi); cs.cdi = { title: 'CDI', value: nf(l.v), unit: '% a.a.', deltaText: `Atualizado em ${fmtDia(l.t)}`, pts: cdi.filter((_, i, a) => i % 5 === 0 || i === a.length - 1), why: 'Serve de referência para grande parte dos investimentos pós-fixados.', src: `Cetip · ${fmtDia(l.t)}` }; }
   if (var_.length) { const l = last(var_), p = previous(var_); cs.var = { title: 'Vendas no varejo', value: nf(l.v), unit: 'pontos', delta: p ? (l.v / p.v - 1) * 100 : 0, deltaText: p ? `${sgn((l.v / p.v - 1) * 100)}% vs. ${fmtMes(p.t)}` : '', pts: var_, why: 'Ajuda a medir a força do consumo das famílias.', src: `IBGE · ${fmtMes(l.t)}` }; }
   if (pib.length) { const l = last(pib), p = previous(pib); cs.pib = { title: 'PIB mensal (valores correntes)', value: 'R$ ' + nf(l.v / 1e6, 2), unit: 'tri', delta: p ? (l.v / p.v - 1) * 100 : 0, deltaText: p ? `${sgn((l.v / p.v - 1) * 100)}% vs. ${fmtMes(p.t)}` : '', pts: pib, fmtRange: v => nf(v / 1e6, 2) + ' tri', why: 'Acompanha o ritmo da economia entre as divulgações oficiais do PIB.', src: `BCB-DEPEC · ${fmtMes(l.t)}` }; }
   if (ibc.length) { const l = last(ibc), p = previous(ibc); cs.ibc = { title: 'IBC-Br (dessazonalizado)', value: nf(l.v), unit: 'pontos', delta: p ? (l.v / p.v - 1) * 100 : 0, deltaText: p ? `${sgn((l.v / p.v - 1) * 100)}% vs. ${fmtMes(p.t)}` : '', pts: ibc, why: 'Prévia do PIB: indica o ritmo da atividade econômica no mês.', src: `BCB-DEPEC · ${fmtMes(l.t)}` }; }
   if (div.length) { const d = deltaPP(div); cs.div = { title: 'Dívida líquida / PIB', value: nf(last(div).v), unit: '% do PIB', delta: d.delta, deltaText: d.text, pts: div, fmtRange: v => nf(v) + '%', why: 'Ajuda a acompanhar a trajetória das contas públicas em relação à economia.', src: `BCB-DEPEC · ${fmtMes(last(div).t)}` }; }
   if (pri.length) { const d = deltaPP(pri); cs.pri = { title: 'Resultado primário 12m / PIB', value: nf(last(pri).v), unit: '% do PIB', delta: d.delta, deltaText: d.text, pts: pri, fmtRange: v => nf(v) + '%', why: 'Mostra o saldo das contas públicas antes dos juros da dívida.', src: `BCB-DEPEC · ${fmtMes(last(pri).t)}` }; }
-  if (ptax.length) { const l = last(ptax), p = previous(ptax); cs.fx = { title: 'Dólar PTAX venda', value: 'R$ ' + nf(l.v, 4), unit: 'por US$', delta: p ? (l.v / p.v - 1) * 100 : 0, deltaText: p ? `${sgn((l.v / p.v - 1) * 100)}% vs. ${fmtDia(p.t)}` : '', pts: ptax, fmtRange: v => 'R$ ' + nf(v, 2), why: 'É uma referência oficial para o valor do real diante do dólar.', src: `Sisbacen PTAX800 · ${fmtDia(l.t)}` }; }
+  if (ptax.length) { const l = last(ptax), p = previous(ptax); cs.fx = { title: 'Dólar PTAX venda', value: 'R$ ' + nf(l.v, 4), unit: 'por US$', delta: p ? (l.v / p.v - 1) * 100 : 0, deltaText: p ? `${sgn((l.v / p.v - 1) * 100)}% vs. ${fmtDia(p.t)}` : '', pts: ptax, fmtRange: v => 'R$ ' + nf(v, 2), fmtDate: fmtDiaMes, why: 'É uma referência oficial para o valor do real diante do dólar.', src: `Sisbacen PTAX800 · ${fmtDia(l.t)}` }; }
   D.cs = cs;
   const TITLES = { ipm: 'IPCA mensal', ip12: 'IPCA em 12 meses', meta: 'Meta de inflação', sel: 'Selic', cdi: 'CDI', var: 'Vendas no varejo', pib: 'PIB mensal', ibc: 'IBC-Br', div: 'Dívida líquida / PIB', pri: 'Resultado primário 12m / PIB', fx: 'Dólar PTAX venda' };
   const errCard = k => `<article class="card p-4 flex flex-col gap-2 justify-center" role="alert"><h4 class="text-sm font-medium">${TITLES[k]}</h4><p class="text-sm text-[var(--muted-foreground)]">Dados indisponíveis no momento.</p><div><button class="chip" onclick="reloadAll(true)">Tentar novamente</button></div></article>`;
@@ -464,43 +640,83 @@ function buildJuros() {
 
 async function buildFocus() {
   const inds = ['IPCA', 'Selic', 'PIB Total', 'Câmbio'];
-  const start = new Date(today.getTime() - 40 * 864e5).toISOString().slice(0, 10);
+  const start = isoDate(new Date(today.getTime() - 45 * 864e5));
   const yr = today.getFullYear();
+  let rows = null;
   try {
-    const rows = (await Promise.all(inds.map(async ind => {
-      const flt = `Indicador eq '${ind}' and Data ge '${start}' and baseCalculo eq 0`;
-      const url = `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=1500&$format=json&$orderby=Data desc&$select=Indicador,Data,DataReferencia,Mediana&$filter=${encodeURIComponent(flt)}`;
-      const { data: j, stale } = await getJSON(url, 'focus:' + ind + ':' + start); if (stale) D.stale = true; return j.value;
-    }))).flat();
-    if (!rows.length) throw 0;
-    const dates = [...new Set(rows.map(r => r.Data))].sort().reverse();
-    const latest = dates[0], ld = new Date(latest);
-    const near = days => { const target = ld.getTime() - days * 864e5; return dates.reduce((b, d) => Math.abs(new Date(d) - target) < Math.abs(new Date(b) - target) ? d : b, dates[0]); };
-    const d1 = near(7), d4 = near(28);
-    const get = (ind, y, d) => { const r = rows.find(r => r.Indicador === ind && r.DataReferencia == y && r.Data === d); return r ? r.Mediana : null; };
-    const fm = (ind, v) => v == null ? '—' : ind === 'Câmbio' ? 'R$ ' + nf(v) : pct(v);
-    let h = '<table class="t"><thead><tr><th>Indicador</th><th>Ano</th><th>Agora</th><th>1 semana</th><th>4 semanas</th></tr></thead><tbody>';
-    inds.forEach(ind => { for (let y = yr; y < yr + 5; y++) { const a = get(ind, y, latest); if (a == null) continue; h += `<tr><td>${ind}</td><td>${y}</td><td><b>${fm(ind, a)}</b></td><td>${fm(ind, get(ind, y, d1))}</td><td>${fm(ind, get(ind, y, d4))}</td></tr>`; } });
-    $('#focus').innerHTML = h + '</tbody></table>';
-    $('#focus-src').textContent = `Relatório Focus · ${fmtDia(ld)} · Fonte: BCB (Olinda)`;
-    D.focusSelic = get('Selic', yr, latest);
-  } catch (e) { failed.add('Focus'); $('#focus').innerHTML = '<div class="text-sm text-[var(--muted-foreground)] p-4 space-y-2" role="alert"><p>Não foi possível carregar o Boletim Focus agora.</p><button class="chip" onclick="reloadAll(true)">Tentar novamente</button></div>'; }
+    const flt = `(Indicador eq 'IPCA' or Indicador eq 'Selic' or Indicador eq 'PIB Total' or Indicador eq 'Câmbio') and Data ge '${start}' and baseCalculo eq 0`;
+    const url = `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=2000&$format=json&$orderby=Data%20desc&$select=Indicador,Data,DataReferencia,Mediana&$filter=${encodeURIComponent(flt)}`;
+    const { data: j, stale } = await getJSON(url, 'focus:all:' + start);
+    if (stale) D.stale = true;
+    if (j && Array.isArray(j.value) && j.value.length) rows = j.value;
+  } catch (e) {}
+  if (!rows) {
+    const snapRows = window.MACRO_SNAPSHOT && window.MACRO_SNAPSHOT.focus && window.MACRO_SNAPSHOT.focus.rows;
+    if (Array.isArray(snapRows) && snapRows.length) { rows = snapRows; D.fromSnapshot = true; }
+  }
+  if (!rows || !rows.length) {
+    failed.add('Focus');
+    $('#focus').innerHTML = '<div class="text-sm text-[var(--muted-foreground)] p-4 space-y-2" role="alert"><p>Não foi possível carregar o Boletim Focus agora.</p><button class="chip" onclick="reloadAll(true)">Tentar novamente</button></div>';
+    return;
+  }
+  const dates = [...new Set(rows.map(r => r.Data))].sort().reverse();
+  const latest = dates[0], ld = parseISO(latest);
+  const near = days => { const target = ld.getTime() - days * 864e5; return dates.reduce((b, d) => Math.abs(parseISO(d) - target) < Math.abs(parseISO(b) - target) ? d : b, dates[0]); };
+  const d1 = near(7), d4 = near(28);
+  const get = (ind, y, d) => { const r = rows.find(r => r.Indicador === ind && String(r.DataReferencia) === String(y) && r.Data === d); return r ? r.Mediana : null; };
+  const fm = (ind, v) => v == null ? '—' : ind === 'Câmbio' ? 'R$ ' + nf(v) : pct(v);
+  let h = '<table class="t"><thead><tr><th>Indicador</th><th>Ano</th><th>Agora</th><th>1 semana</th><th>4 semanas</th></tr></thead><tbody>';
+  inds.forEach(ind => { for (let y = yr; y < yr + 5; y++) { const a = get(ind, y, latest); if (a == null) continue; h += `<tr><td>${ind}</td><td>${y}</td><td><b>${fm(ind, a)}</b></td><td>${fm(ind, get(ind, y, d1))}</td><td>${fm(ind, get(ind, y, d4))}</td></tr>`; } });
+  $('#focus').innerHTML = h + '</tbody></table>';
+  $('#focus-src').textContent = `Relatório Focus · ${fmtDia(ld)} · Fonte: BCB (Olinda)`;
+  D.focusSelic = get('Selic', yr, latest);
 }
 
+let diView = 'atual';
 function buildDI() {
+  const rows = D.di || DI_FALLBACK;
+  const badge = $('#di-badge'), sub = $('#di-sub');
+  const asOfFmt = fmtB3Timestamp(D.diAsOf);
+  if (D.diMode === 'live') {
+    badge.textContent = 'ao vivo · B3'; badge.className = 'badge live ml-1';
+    sub.textContent = `Cotações por vencimento, taxas implícitas (base 252 DU ANBIMA) e variação frente ao ajuste anterior.${asOfFmt ? ' Referência B3: ' + asOfFmt + '.' : ''}`;
+  } else if (D.diMode === 'snapshot') {
+    badge.textContent = 'B3 · coletado'; badge.className = 'badge live ml-1';
+    sub.textContent = `Fechamentos e cotações coletadas da B3, taxas implícitas (base 252 DU ANBIMA) e variação frente ao ajuste anterior.${asOfFmt ? ' Referência B3: ' + asOfFmt + '.' : ''}`;
+  } else {
+    badge.textContent = 'dados de exemplo'; badge.className = 'badge ml-1';
+    sub.textContent = 'Fechamentos por vencimento, movimentos da curva e taxas implícitas. Valores ilustrativos (B3 indisponível no momento).';
+  }
+  if (!rows.length) {
+    $('#di-kpis').innerHTML = '';
+    $('#di-table').innerHTML = '';
+    lineChart($('#chart-di'), [{ name: 'DI', color: 'var(--chart-1)', pts: [] }]);
+    return;
+  }
   const sel = last(D.selic), cdi = last(D.cdi), ip = last(D.ipca12);
-  const mn = DI.reduce((a, b) => b[2] < a[2] ? b : a);
-  const slope = (last(DI)[2] - DI[0][2]) * 100;
+  const mn = rows.reduce((a, b) => b[2] < a[2] ? b : a);
+  const slope = (last(rows)[2] - rows[0][2]) * 100;
+  const realRate = ip && sel ? pct(((1 + sel.v / 100) / (1 + ip.v / 100) - 1) * 100, 2) : '—';
   const kp = (l, v) => `<div class="card p-3"><div class="text-xs text-[var(--muted-foreground)]">${l}</div><div class="text-lg font-semibold num">${v}</div></div>`;
-  $('#di-kpis').innerHTML = kp('Selic meta', sel ? pct(sel.v) : '—') + kp('CDI', cdi ? pct(cdi.v) : '—') + kp('Ponta curta · ' + DI[0][0], pct(DI[0][2], 3)) + kp('Inclinação curto → longo', sgn(slope, 1) + ' bps') + (ip && sel ? kp('Juro real (ex-ante simples)', pct(((1 + sel.v / 100) / (1 + ip.v / 100) - 1) * 100, 3)) : '') + kp('Menor taxa · ' + mn[0], pct(mn[2], 3)) + kp('IPCA 12 meses', ip ? pct(ip.v, 3) : '—') + kp('Contratos negociados', DI.reduce((a, b) => a + b[5], 0).toLocaleString('pt-BR'));
-  let mode = 'atual';
+  $('#di-kpis').innerHTML =
+    kp('Selic meta', sel ? pct(sel.v) : '—') +
+    kp('CDI', cdi ? pct(cdi.v) : '—') +
+    kp('Ponta curta · ' + rows[0][0], pct(rows[0][2], 3)) +
+    kp('Inclinação curto → longo', sgn(slope, 1) + ' bps') +
+    kp('Juro real (ex-post)', realRate) +
+    kp('Menor taxa · ' + mn[0], pct(mn[2], 3)) +
+    kp('IPCA 12 meses', ip ? pct(ip.v, 2) : '—') +
+    kp('Contratos negociados', rows.reduce((a, b) => a + (b[5] || 0), 0).toLocaleString('pt-BR'));
   const draw = () => {
-    const idx = { atual: 2, fwd: 3, chg: 4 }[mode], names = { atual: 'Taxa atual', fwd: 'Forward', chg: 'Δ D-1 (bps)' };
-    lineChart($('#chart-di'), [{ name: names[mode], color: 'var(--chart-1)', pts: DI.map((r, i) => ({ t: i, v: r[idx] })) }], { fmt: v => mode === 'chg' ? nf(v, 1) : nf(v, 2) + '%', xfmt: t => (DI[Math.round(t)] || [''])[0], tipx: t => DI[t][0], zero: mode === 'chg' });
+    const idx = { atual: 2, fwd: 3, chg: 4 }[diView], names = { atual: 'Taxa atual', fwd: 'Forward', chg: 'Δ D-1 (bps)' };
+    lineChart($('#chart-di'), [{ name: names[diView], color: 'var(--chart-1)', pts: rows.map((r, i) => ({ t: i, v: r[idx] })) }], { fmt: v => diView === 'chg' ? nf(v, 1) : nf(v, 2) + '%', xfmt: t => (rows[Math.round(t)] || [''])[0], tipx: t => (rows[t] || [''])[0], zero: diView === 'chg' });
   };
-  document.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { mode = b.dataset.di; document.querySelectorAll('[data-di]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  document.querySelectorAll('[data-di]').forEach(b => {
+    b.classList.toggle('on', b.dataset.di === diView);
+    b.onclick = () => { diView = b.dataset.di; document.querySelectorAll('[data-di]').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  });
   draw();
-  $('#di-table').innerHTML = '<table class="t"><thead><tr><th>Mês</th><th>DU</th><th>Atual</th><th>Forward</th><th>Δ D-1</th><th>Contratos</th></tr></thead><tbody>' + DI.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${nf(r[2], 3)}%</td><td>${nf(r[3], 3)}%</td><td class="${r[4] >= 0 ? 'up' : 'down'}">${sgn(r[4], 1)} bps</td><td>${r[5].toLocaleString('pt-BR')}</td></tr>`).join('') + '</tbody></table>';
+  $('#di-table').innerHTML = '<table class="t"><thead><tr><th>Mês</th><th>DU</th><th>Atual</th><th>Forward</th><th>Δ D-1</th><th>Contratos</th></tr></thead><tbody>' + rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${nf(r[2], 3)}%</td><td>${nf(r[3], 3)}%</td><td class="${r[4] > 0 ? 'up' : r[4] < 0 ? 'down' : ''}">${sgn(r[4], 1)} bps</td><td>${(r[5] || 0).toLocaleString('pt-BR')}</td></tr>`).join('') + '</tbody></table>';
 }
 
 function buildFX() {
@@ -510,34 +726,70 @@ function buildFX() {
   $('#fx-val').innerHTML = `R$ ${nf(l.v, 4)} <span class="text-sm ${l.v >= prev.v ? 'up' : 'down'}">${sgn((l.v / prev.v - 1) * 100)}%</span>`;
   const st = (n, v) => `<div><div class="text-xs text-[var(--muted-foreground)]">${n}</div><div class="num font-medium">R$ ${nf(v, 4)}</div></div>`;
   $('#fx-stats').innerHTML = st('Mínima', Math.min(...vs)) + st('Máxima', Math.max(...vs)) + st('Média', vs.reduce((a, b) => a + b, 0) / vs.length);
-  lineChart($('#chart-fx'), [{ name: 'PTAX venda', color: 'var(--chart-1)', pts: p }], { fmt: v => nf(v, 2), h: 240, xfmt: t => { const d = new Date(t); return `${String(d.getDate()).padStart(2,'0')}/${MESES[d.getMonth()]}`; } });
+  lineChart($('#chart-fx'), [{ name: 'PTAX venda', color: 'var(--chart-1)', pts: p }], { fmt: v => nf(v, 2), h: 240, xfmt: t => fmtDiaMes(new Date(t)) });
 }
 
+let calFilter = 'all', calScope = null;
 function buildCal() {
-  let f = 'all';
+  const { real, events } = getCalData();
+  const td = isoDate(today);
+  const badge = $('#cal-badge'), sub = $('#cal-sub');
+  if (real) {
+    badge.textContent = 'agenda real'; badge.className = 'badge live ml-1';
+    sub.textContent = 'Divulgações econômicas de Brasil e EUA (horário de Brasília).';
+  } else {
+    badge.textContent = 'dados de exemplo'; badge.className = 'badge ml-1';
+    sub.textContent = 'Divulgações do dia — modelo de agenda (execute scripts/collect.py para coletar eventos reais).';
+  }
+  const hasToday = events.some(c => c.date === td);
+  if (calScope === null) calScope = hasToday ? 'today' : 'week';
   const draw = () => {
-    const rows = CAL.filter(c => f === 'all' || (f === 'alto' ? c[3] === 'alto' : c[1] === f));
-    $('#cal').innerHTML = '<table class="t"><thead><tr><th>Horário</th><th>País</th><th>Indicador</th><th>Impacto</th><th>Anterior</th><th>Realizado</th></tr></thead><tbody>' +
-      rows.map(c => `<tr><td class="num">${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td><span style="color:${IMP[c[3]][1]}">● ${IMP[c[3]][0]}</span></td><td>${c[4]}</td><td><b>${c[5]}</b></td></tr>`).join('') + '</tbody></table>';
+    const scoped = calScope === 'today' ? events.filter(c => c.date === td) : events;
+    const rows = scoped.filter(c => calFilter === 'all' || (calFilter === 'alto' ? c.impact === 'alto' : c.country === calFilter));
+    if (!rows.length) {
+      $('#cal').innerHTML = '<p class="text-sm text-[var(--muted-foreground)] py-6 text-center">Nenhuma divulgação encontrada para este filtro.</p>';
+    } else {
+      const showDate = calScope === 'week';
+      const head = `<tr>${showDate ? '<th>Data</th>' : ''}<th>Horário</th><th>País</th><th class="tl">Indicador</th><th class="tl">Impacto</th><th>Anterior</th><th>Projeção</th><th>Realizado</th></tr>`;
+      const body = rows.map(c => {
+        const imp = IMP[c.impact] || IMP.baixo;
+        const dtCell = showDate ? `<td class="num whitespace-nowrap">${esc(fmtDiaMes(parseISO(c.date)))}</td>` : '';
+        return `<tr>${dtCell}<td class="num">${esc(c.time)}</td><td>${esc(c.country)}</td><td class="tl">${esc(c.title)}</td><td class="tl whitespace-nowrap"><span style="color:${imp[1]}">● ${imp[0]}</span></td><td>${esc(c.prev)}</td><td>${esc(c.forecast ?? '—')}</td><td><b>${esc(c.actual)}</b></td></tr>`;
+      }).join('');
+      $('#cal').innerHTML = `<table class="t"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+    const n = scoped.length, denom = n || 1;
+    const cnt = k => scoped.filter(c => c.impact === k).length;
+    const cc = k => scoped.filter(c => c.country === k).length;
+    const bar = (l, c, col) => `<div class="mb-2"><div class="flex justify-between text-sm"><span style="color:${col}">● ${l}</span><span class="num">${c} (${n ? Math.round(c / denom * 100) : 0}%)</span></div><div class="h-1.5 rounded bg-[var(--border)]"><div class="h-1.5 rounded" style="width:${n ? c / denom * 100 : 0}%;background:${col}"></div></div></div>`;
+    $('#cal-radar').innerHTML = `<div class="card p-4"><h4 class="font-medium mb-3">Radar da agenda</h4><div class="text-3xl font-semibold">${n}</div><div class="text-sm text-[var(--muted-foreground)]">${calScope === 'today' ? 'divulgações no dia' : 'divulgações nos próximos 7 dias'}</div></div>
+      <div class="card p-4"><h4 class="font-medium mb-3">Distribuição por impacto</h4>${bar('Alto', cnt('alto'), IMP.alto[1])}${bar('Médio', cnt('medio'), IMP.medio[1])}${bar('Baixo', cnt('baixo'), 'var(--muted-foreground)')}</div>
+      <div class="card p-4"><h4 class="font-medium mb-3">Mercados mais presentes</h4>${bar('Estados Unidos', cc('EUA'), 'var(--chart-1)')}${bar('Brasil', cc('BRA'), 'var(--chart-2)')}</div>`;
   };
-  document.querySelectorAll('#cal-chips .chip').forEach(b => b.onclick = () => { f = b.dataset.f; document.querySelectorAll('#cal-chips .chip').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  document.querySelectorAll('#cal-scope .chip').forEach(b => {
+    b.classList.toggle('on', b.dataset.s === calScope);
+    b.onclick = () => { calScope = b.dataset.s; document.querySelectorAll('#cal-scope .chip').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  });
+  document.querySelectorAll('#cal-chips .chip').forEach(b => {
+    b.classList.toggle('on', b.dataset.f === calFilter);
+    b.onclick = () => { calFilter = b.dataset.f; document.querySelectorAll('#cal-chips .chip').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  });
   draw();
-  const n = CAL.length, cnt = k => CAL.filter(c => c[3] === k).length, cc = k => CAL.filter(c => c[1] === k).length;
-  const bar = (l, c, col) => `<div class="mb-2"><div class="flex justify-between text-sm"><span style="color:${col}">● ${l}</span><span class="num">${c} (${Math.round(c / n * 100)}%)</span></div><div class="h-1.5 rounded bg-[var(--border)]"><div class="h-1.5 rounded" style="width:${c / n * 100}%;background:${col}"></div></div></div>`;
-  $('#cal-radar').innerHTML = `<div class="card p-4"><h4 class="font-medium mb-3">Radar da agenda</h4><div class="text-3xl font-semibold">${n}</div><div class="text-sm text-[var(--muted-foreground)]">divulgações no dia</div></div>
-    <div class="card p-4"><h4 class="font-medium mb-3">Distribuição por impacto</h4>${bar('Alto', cnt('alto'), IMP.alto[1])}${bar('Médio', cnt('medio'), IMP.medio[1])}${bar('Baixo', cnt('baixo'), 'var(--muted-foreground)')}</div>
-    <div class="card p-4"><h4 class="font-medium mb-3">Mercados mais presentes</h4>${bar('Estados Unidos', cc('EUA'), 'var(--chart-1)')}${bar('Brasil', cc('BRA'), 'var(--chart-2)')}</div>`;
 }
 
 /* Explorar */
 const EX = {
-  selic: { name: 'Selic', code: 432, kind: 'daily' }, cdi: { name: 'CDI', code: 4389, kind: 'daily' },
-  ipca: { name: 'IPCA mensal', code: 433, kind: 'monthly' }, ipca15: { name: 'IPCA-15 mensal', code: 7478, kind: 'monthly' },
-  igpm: { name: 'IGP-M mensal', code: 189, kind: 'monthly' }, ptax: { name: 'Dólar PTAX venda', code: 1, kind: 'daily' }
+  selic: { name: 'Selic', code: 11, kind: 'daily_rate' },
+  cdi: { name: 'CDI', code: 12, kind: 'daily_rate' },
+  ipca: { name: 'IPCA', code: 433, kind: 'monthly_rate' },
+  ipca15: { name: 'IPCA-15', code: 7478, kind: 'monthly_rate' },
+  igpm: { name: 'IGP-M', code: 189, kind: 'monthly_rate' },
+  ptax: { name: 'Dólar PTAX venda', code: 1, kind: 'daily_level' }
 };
-const exSel = ['ipca', 'selic']; let exPeriod = 3;
+const exSel = ['ipca', 'selic']; let exPeriod = 3; let exSeq = 0;
 const COLORS = ['var(--chart-1)', 'var(--chart-2)'];
 async function buildExplore() {
+  const seq = ++exSeq;
   $('#ex-series').innerHTML = Object.entries(EX).map(([k, s]) => `<button class="chip ${exSel.includes(k) ? 'on' : ''}" data-k="${k}">${s.name}</button>`).join('');
   $('#ex-series').querySelectorAll('button').forEach(b => b.onclick = () => {
     const k = b.dataset.k, i = exSel.indexOf(k);
@@ -545,16 +797,20 @@ async function buildExplore() {
     buildExplore();
   });
   document.querySelectorAll('#ex-period .chip').forEach(b => { b.classList.toggle('on', +b.dataset.p === exPeriod); b.onclick = () => { exPeriod = +b.dataset.p; buildExplore(); }; });
-  const from = new Date(today.getFullYear() - exPeriod, today.getMonth(), 1);
   const series = await Promise.all(exSel.map(async (k, i) => {
-    let pts = (await sgs(EX[k].code, from)).filter(p => EX[k].kind !== 'daily' || p.t <= today);
-    if (EX[k].kind === 'monthly') { let acc = 100; pts = pts.map(p => ({ t: p.t, v: (acc *= 1 + p.v / 100) })); }
-    else if (pts.length) { const b = pts[0].v; pts = pts.map(p => ({ t: p.t, v: p.v / b * 100 })); }
+    const isDaily = EX[k].kind !== 'monthly_rate';
+    const isRate = EX[k].kind !== 'daily_level';
+    const rawFrom = new Date(today.getFullYear() - exPeriod, today.getMonth(), 1);
+    const from = isDaily && exPeriod >= 10 ? minDailyDate() : rawFrom;
+    let pts = (await sgs(EX[k].code, from)).filter(p => !isDaily || p.t <= today);
+    if (isRate) { let acc = 100; pts = pts.map(p => ({ t: p.t, v: (acc *= 1 + p.v / 100) })); }
+    else if (pts.length) { const basePt = pts.find(p => p.v !== 0); const b = basePt ? basePt.v : 1; pts = pts.map(p => ({ t: p.t, v: p.v / b * 100 })); }
     if (pts.length > 700) { const step = Math.ceil(pts.length / 700); pts = pts.filter((_, j) => j % step === 0 || j === pts.length - 1); }
-    return { name: EX[k].name + (EX[k].kind === 'monthly' ? ' (acumulado)' : ''), color: COLORS[i], pts, dash: i === 1 };
+    return { name: EX[k].name + (isRate ? ' (acumulado)' : ''), color: COLORS[i], pts, dash: i === 1 };
   }));
-  $('#ex-legend').innerHTML = series.map(s => `<span><span style="color:${s.color}">●</span> ${s.name} · <b class="num">${s.pts.length ? nf(last(s.pts).v - 100, 1) + '%' : '—'}</b> no período</span>`).join('');
-  lineChart($('#chart-ex'), series, { fmt: v => nf(v, 0), tipx: t => fmtDia(new Date(t)) });
+  if (seq !== exSeq) return;
+  $('#ex-legend').innerHTML = series.map(s => `<span><span style="color:${s.color}">●</span> ${s.name} · <b class="num">${s.pts.length ? sgn(last(s.pts).v - 100, 1) + '%' : '—'}</b> no período</span>`).join('');
+  lineChart($('#chart-ex'), series, { fmt: v => nf(v, 0), tipfmt: v => nf(v, 1), tipx: t => fmtDia(new Date(t)) });
 }
 
 /* Nav ativo */
@@ -566,21 +822,23 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 /* Init */
-let firstRun = true;
 async function init() {
+  today = new Date();
   $('#hero-title').textContent = 'Carregando cenário…'; $('#hero-sub').textContent = '';
   skeletons('#sixty', 5);
-  if (firstRun) { buildCal(); firstRun = false; }
-  D.focusSelic = null;
-  await Promise.all([load(), buildFocus()]);
+  D.focusSelic = null; D.stale = false; D.fromSnapshot = false;
+  buildCal();
+  await Promise.all([load(), buildFocus(), loadDI()]);
   buildTicker(); buildCards(); buildHero(); buildInflation(); buildJuros(); buildDI(); buildFX();
   buildExplore();
   if (!$('#hero-sub').textContent && !D.ipca12.length) $('#hero-title').textContent = 'Painel macroeconômico do Brasil';
   const warn = [];
   if (failed.size) warn.push(`Algumas séries não carregaram (${[...failed].join(', ')}).`);
-  if (D.stale) warn.push('Exibindo dados em cache — a atualização falhou.');
+  if (D.stale) warn.push('Exibindo dados em cache — a atualização ao vivo falhou.');
+  else if (D.fromSnapshot) warn.push('Algumas séries foram carregadas do snapshot local (api.bcb.gov.br indisponível no momento).');
   $('#status').innerHTML = warn.length ? `<div class="card p-3 text-sm flex flex-wrap items-center gap-3" role="status" style="border-color:var(--warning)"><span>⚠ ${warn.join(' ')}</span><button class="chip" onclick="reloadAll(true)">Atualizar agora</button></div>` : '';
-  $('#updated').innerHTML = 'Atualizado em ' + new Date().toLocaleString('pt-BR') + ' · Fonte dos dados reais: api.bcb.gov.br · <button class="underline" onclick="reloadAll(true)">Atualizar agora</button>';
+  const snapAt = window.MACRO_SNAPSHOT && window.MACRO_SNAPSHOT.updatedAt ? ` · Snapshot: ${new Date(window.MACRO_SNAPSHOT.updatedAt).toLocaleString('pt-BR')}` : '';
+  $('#updated').innerHTML = 'Atualizado em ' + new Date().toLocaleString('pt-BR') + snapAt + ' · Fontes: BCB (SGS/Focus) e B3 · <button class="underline" onclick="reloadAll(true)">Atualizar agora</button>';
 }
 init();
 </script>
