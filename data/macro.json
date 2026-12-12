@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T10:38:29Z",
+  "updatedAt": "2026-12-12T12:25:17Z",
   "sgs": {
     "ipca": [
       [
@@ -40163,7 +40163,7 @@
     ]
   },
   "di": {
-    "asOf": "2026-12-12 07:38:29",
+    "asOf": "2026-12-12 09:25:17",
     "source": "B3",
     "vertices": [
       [
@@ -40660,7 +40660,7 @@
         "title": "IGP-10 (m/m)",
         "impact": "medio",
         "prev": "0,76%",
-        "forecast": "1,08%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40680,7 +40680,7 @@
         "title": "IPP (Preços ao Produtor) (m/m)",
         "impact": "alto",
         "prev": "0,30%",
-        "forecast": "-0,20%",
+        "forecast": "-0,10%",
         "actual": "—"
       },
       {
@@ -40710,7 +40710,7 @@
         "title": "Índice Industrial Empire State",
         "impact": "medio",
         "prev": "7,80",
-        "forecast": "9,50",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40730,7 +40730,7 @@
         "title": "IPP (Preços ao Produtor) (a/a)",
         "impact": "baixo",
         "prev": "6,50%",
-        "forecast": "5,90%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40760,7 +40760,7 @@
         "title": "Núcleo do IPP (a/a)",
         "impact": "baixo",
         "prev": "5,00%",
-        "forecast": "5,10%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40780,7 +40780,7 @@
         "title": "NOPA Soybean Oil Stocks",
         "impact": "medio",
         "prev": "1,17 bi",
-        "forecast": "1,21 bi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40790,7 +40790,7 @@
         "title": "NOPA Crush Report",
         "impact": "baixo",
         "prev": "234,2 mi",
-        "forecast": "225,8 mi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40970,7 +40970,7 @@
         "title": "Vendas no Varejo (m/m)",
         "impact": "alto",
         "prev": "0,20%",
-        "forecast": "0,00%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -40980,7 +40980,7 @@
         "title": "Vendas no Varejo ex-autos (m/m)",
         "impact": "medio",
         "prev": "0,60%",
-        "forecast": "-0,10%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41000,7 +41000,7 @@
         "title": "Vendas no Varejo Control Group",
         "impact": "baixo",
         "prev": "0,60%",
-        "forecast": "0,40%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41020,7 +41020,7 @@
         "title": "Produção Industrial (m/m)",
         "impact": "medio",
         "prev": "-0,40%",
-        "forecast": "0,10%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41030,7 +41030,7 @@
         "title": "Capacity Utilization",
         "impact": "baixo",
         "prev": "76,40%",
-        "forecast": "76,70%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41040,7 +41040,7 @@
         "title": "Manufacturing Production (m/m)",
         "impact": "baixo",
         "prev": "0,30%",
-        "forecast": "0,10%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41070,7 +41070,7 @@
         "title": "S&P Global Manufacturing PMI Flash",
         "impact": "medio",
         "prev": "—",
-        "forecast": "54",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41080,7 +41080,7 @@
         "title": "S&P Global Services PMI Flash",
         "impact": "medio",
         "prev": "—",
-        "forecast": "54,50",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41090,7 +41090,7 @@
         "title": "Estoques das Empresas (m/m)",
         "impact": "medio",
         "prev": "0,50%",
-        "forecast": "0,70%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41100,7 +41100,7 @@
         "title": "Índice do Mercado Imobiliário NAHB",
         "impact": "medio",
         "prev": "25",
-        "forecast": "26",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41260,7 +41260,7 @@
         "title": "Início de Construções",
         "impact": "alto",
         "prev": "1,31 mi",
-        "forecast": "1,25 mi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41270,7 +41270,7 @@
         "title": "Permissões para Construção (prévia)",
         "impact": "alto",
         "prev": "1,29 mi",
-        "forecast": "1,31 mi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41290,7 +41290,7 @@
         "title": "Pedidos Iniciais de Auxílio-Desemprego",
         "impact": "medio",
         "prev": "193 mil",
-        "forecast": "194 mil",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41310,7 +41310,7 @@
         "title": "Preços de Exportação (m/m)",
         "impact": "medio",
         "prev": "1,10%",
-        "forecast": "-0,80%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41320,7 +41320,7 @@
         "title": "Preços de Importação (m/m)",
         "impact": "medio",
         "prev": "1,10%",
-        "forecast": "-0,40%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41360,7 +41360,7 @@
         "title": "Índice Industrial Fed Filadélfia",
         "impact": "medio",
         "prev": "6,30",
-        "forecast": "12",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41680,7 +41680,7 @@
         "title": "Vendas Pendentes de Moradias (m/m)",
         "impact": "medio",
         "prev": "-4,70%",
-        "forecast": "0,30%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41760,7 +41760,7 @@
         "title": "Investimento Direto no País",
         "impact": "medio",
         "prev": "US$ 9,09 bi",
-        "forecast": "US$ 8,75 bi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41770,7 +41770,7 @@
         "title": "Transações Correntes",
         "impact": "medio",
         "prev": "US$ -3,97 bi",
-        "forecast": "US$ -4,30 bi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41780,7 +41780,7 @@
         "title": "Transações Correntes",
         "impact": "medio",
         "prev": "US$ -246 bi",
-        "forecast": "US$ -325 bi",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41790,7 +41790,7 @@
         "title": "Confiança do Consumidor Michigan (final)",
         "impact": "medio",
         "prev": "51,50",
-        "forecast": "55,80",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41800,7 +41800,7 @@
         "title": "CB Leading Index (m/m)",
         "impact": "baixo",
         "prev": "-0,30%",
-        "forecast": "-0,10%",
+        "forecast": "—",
         "actual": "—"
       },
       {
@@ -41849,7 +41849,7 @@
         "country": "EUA",
         "title": "Sondas de Gás Baker Hughes",
         "impact": "medio",
-        "prev": "126",
+        "prev": "—",
         "forecast": "—",
         "actual": "—"
       },
@@ -41859,7 +41859,7 @@
         "country": "EUA",
         "title": "Sondas de Petróleo Baker Hughes",
         "impact": "baixo",
-        "prev": "472",
+        "prev": "—",
         "forecast": "—",
         "actual": "—"
       },
